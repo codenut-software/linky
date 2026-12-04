@@ -3,6 +3,15 @@ import React from 'react';
 export default function Login() {
   return (
     <div className="login-container">
+      <a
+        href="https://codenut.com"
+        className="codenut-logo codenut-logo--corner"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="CodeNut (opens in a new tab)"
+      >
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+      </a>
       <div className="login-card">
         <h1 className="app-name">Linky</h1>
         <p className="tagline">Save and revisit your links</p>
