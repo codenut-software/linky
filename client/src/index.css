@@ -181,6 +181,33 @@ a:hover {
   z-index: 10;
 }
 
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.codenut-logo {
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.codenut-logo img {
+  display: block;
+}
+
+.codenut-logo:focus-visible {
+  outline: 2px solid #be0000;
+  outline-offset: 2px;
+}
+
+.codenut-logo--corner {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 50;
+}
+
 .header-brand {
   font-size: 1.4rem;
   font-weight: 700;

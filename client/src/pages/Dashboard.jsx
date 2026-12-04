@@ -391,7 +391,18 @@ export default function Dashboard({ user, onRefreshUser }) {
   return (
     <div className="dashboard">
       <header className="header">
-        <a href="/" className="header-brand">Linky</a>
+        <div className="header-left">
+          <a
+            href="https://codenut.com"
+            className="codenut-logo"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="CodeNut (opens in a new tab)"
+          >
+            <img src="/favicon.svg" alt="" width="28" height="28" />
+          </a>
+          <a href="/" className="header-brand">Linky</a>
+        </div>
         <div className="header-user">
           {user.avatar && (
             <img src={user.avatar} alt={user.name} className="avatar" />
