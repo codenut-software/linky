@@ -9,6 +9,7 @@ const {
   setSessionCookie,
   clearSessionCookie,
   readSession,
+  refreshSessionIfStale,
 } = require('../session');
 
 const router = express.Router();
@@ -142,6 +143,7 @@ router.get('/me', async function (req, res, next) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
 
+    await refreshSessionIfStale(res, session);
     res.json({ user });
   } catch (err) {
     next(err);
