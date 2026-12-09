@@ -5,12 +5,18 @@
 // The payload carries only { sub: <google profile id> }. Keeping it minimal
 // means the cookie holds no PII, and requireAuth needs zero DynamoDB reads --
 // strictly better than the old deserializeUser, which did a SELECT per request.
+//
+// The session slides: it lasts SESSION_TTL_DAYS, and requireAuth and /auth/me
+// re-issue it (at most once per REFRESH_AFTER_SEC) whenever it is used, so a user
+// only has to sign in again after SESSION_TTL_DAYS without a visit.
 
 const jwt = require('jsonwebtoken');
 const { getConfig } = require('./config');
 
 const COOKIE_NAME = 'linky_session';
-const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days, matching the old cookie
+const SESSION_TTL_DAYS = 90;
+const MAX_AGE_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
+const REFRESH_AFTER_SEC = 24 * 60 * 60; // re-issue at most once a day
 
 function baseCookieOptions() {
   return {
@@ -26,7 +32,7 @@ async function signSession(googleId) {
   if (!jwtSecret) throw new Error('jwtSecret is not configured');
   return jwt.sign({ sub: String(googleId) }, jwtSecret, {
     algorithm: 'HS256',
-    expiresIn: '7d',
+    expiresIn: `${SESSION_TTL_DAYS}d`,
   });
 }
 
@@ -43,7 +49,7 @@ function clearSessionCookie(res) {
   res.clearCookie(COOKIE_NAME, baseCookieOptions());
 }
 
-// Returns { id } or null. Never throws for a bad token.
+// Returns { id, iat } or null. Never throws for a bad token.
 async function readSession(req) {
   const token = req.cookies && req.cookies[COOKIE_NAME];
   if (!token) return null;
@@ -54,9 +60,22 @@ async function readSession(req) {
   try {
     const claims = jwt.verify(token, jwtSecret, { algorithms: ['HS256'] });
     if (!claims || !claims.sub) return null;
-    return { id: claims.sub };
+    return { id: claims.sub, iat: claims.iat };
   } catch (err) {
     return null;
+  }
+}
+
+// Slides the session window: re-issues the cookie once the token is older than
+// REFRESH_AFTER_SEC. A failed refresh must not fail the request it rides on.
+async function refreshSessionIfStale(res, session) {
+  const ageSec = Math.floor(Date.now() / 1000) - (session.iat || 0);
+  if (ageSec <= REFRESH_AFTER_SEC) return;
+
+  try {
+    setSessionCookie(res, await signSession(session.id));
+  } catch (err) {
+    console.error('Session refresh failed', err);
   }
 }
 
@@ -68,7 +87,8 @@ async function requireAuth(req, res, next) {
       clearSessionCookie(res); // stop the browser resending a dead cookie
       return res.status(401).json({ error: 'Not authenticated' });
     }
-    req.user = session;
+    await refreshSessionIfStale(res, session);
+    req.user = { id: session.id };
     next();
   } catch (err) {
     next(err);
@@ -81,5 +101,6 @@ module.exports = {
   setSessionCookie,
   clearSessionCookie,
   readSession,
+  refreshSessionIfStale,
   requireAuth,
 };

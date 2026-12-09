@@ -84,8 +84,14 @@ The project is a monorepo with a Node/Express backend and a React (Vite) fronten
 ## Authentication
 
 Sessions are **stateless**: a signed JWT in an `HttpOnly`, `SameSite=Lax`
-cookie named `linky_session`, 7 day expiry, `Secure` when
-`NODE_ENV=production`. There is no session store.
+cookie named `linky_session`, 90 day sliding expiry, `Secure` when
+`NODE_ENV=production`. There is no session store. `requireAuth` and `/auth/me`
+re-issue the cookie (at most once a day) whenever it is used, so users stay
+signed in unless they stay away for 90 days.
+
+Trade-off: a stateless JWT cannot be revoked server-side, so a stolen cookie
+stays valid for up to 90 days; logout only clears the browser's copy. If that
+ever matters, add a `session_version` to the profile item and check it.
 
 The token payload is only `{ sub: <google profile id> }`. Keeping it minimal
 means the cookie carries no PII and `requireAuth` needs **zero** DynamoDB
