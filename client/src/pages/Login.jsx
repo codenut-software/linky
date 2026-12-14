@@ -10,7 +10,7 @@ export default function Login() {
         rel="noopener noreferrer"
         aria-label="CodeNut (opens in a new tab)"
       >
-        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <img src="https://logo.codenut.com/current/icon.svg" alt="" width="28" height="28" />
       </a>
       <div className="login-card">
         <h1 className="app-name">Linky</h1>
