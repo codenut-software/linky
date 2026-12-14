@@ -399,7 +399,7 @@ export default function Dashboard({ user, onRefreshUser }) {
             rel="noopener noreferrer"
             aria-label="CodeNut (opens in a new tab)"
           >
-            <img src="/favicon.svg" alt="" width="28" height="28" />
+            <img src="https://logo.codenut.com/current/icon.svg" alt="" width="28" height="28" />
           </a>
           <a href="/" className="header-brand">Linky</a>
         </div>
